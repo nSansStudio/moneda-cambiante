@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MonedaCambiante</title>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e29ad6">
+    <style>
+    body {
+        /* Estilos generales para el cuerpo de la página */
+        --color-total-highlight: #000000; /* negro me gusta mas rawr */
+        font-family: system-ui, sans-serif; 
+        background-color: #e29ad6;
+        color:black;
+        padding: 20px;
+    }
+    /* Estilos para el encabezado */
+    input[type="number"], select {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 14px;
+        font-size: 18px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        border: 1px solid #333;
+        background-color: #ffffff;
+        color: #1e1e1e;
+    }
+
+    .cantidad-con-impuesto {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .cantidad-con-impuesto input[type="number"] {
+        margin-bottom: 0;
+    }
+
+    .impuesto {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 100%;
+    }
+
+    /* Estilos para el texto dentro de los inputs y select */
+    #total {
+        font-size: 28px;
+        font-weight: bold;
+        color: var(--color-total-highlight); /* Usa la variable para el color destacado */
+    }
+</style>
+</head>
+<body>
+    <h1>MonedaCambiante</h1>
+    <h3>Pais con exceso de humildad, elija la moneda y llore:</h3>
+    <select id="moneda">
+        <option id="opt-dolar" value="1000">Dolar</option>
+        <option id="opt-real" value="200">Real</option>
+        <option id="opt-euro" value="1100">Euro</option>
+    </select>
+
+    <div class="cantidad-con-impuesto">
+        <input type="number" id="quantity" placeholder="Cantidad">
+        <label class="impuesto" for="impuesto21">
+            <input type="checkbox" id="impuesto21"> Sumar Impuesto del 21%
+        </label>
+    </div>
+    <p> Total: $<span id="total">0.00</span></p>
+
+
+    <script>
+        async function cargarCotizaciones() {
+  // 1. Pedimos los datos a internet
+  const respuestaDolares = await fetch("https://dolarapi.com/v1/dolares");
+  const listaDolares = await respuestaDolares.json();
+
+  const respuestaOtras = await fetch("https://dolarapi.com/v1/cotizaciones");
+  const listaOtras = await respuestaOtras.json();
+
+  // 2. Buscamos la moneda específica dentro de cada lista
+  const blue = listaDolares.find(item => item.casa === "blue");
+  const real = listaOtras.find(item => item.moneda === "BRL");
+  const euro = listaOtras.find(item => item.moneda === "EUR");
+
+  // 3. Reemplazamos el value de cada <option> por el precio de venta real
+  document.getElementById("opt-dolar").value = blue.venta;
+  document.getElementById("opt-real").value = real.venta;
+  document.getElementById("opt-euro").value = euro.venta;
+
+  // Actualizamos el texto visible para que muestre cuánto vale
+  document.getElementById("opt-dolar").textContent = "Dólar Blue ($" + blue.venta + ")";
+  document.getElementById("opt-real").textContent = "Real ($" + real.venta + ")";
+  document.getElementById("opt-euro").textContent = "Euro ($" + euro.venta + ")";
+}
+
+// Llamamos a la función apenas carga la página
+cargarCotizaciones();
+
+
+        function calcular() {
+            const cantidad = parseFloat(document.getElementById("quantity").value) || 0;
+            const valorMoneda = parseFloat(document.getElementById("moneda").value) || 0;
+            const resultado = cantidad * valorMoneda;
+            const sumarImpuesto = document.getElementById("impuesto21").checked;
+            let impuestoTotal = resultado;
+            if (sumarImpuesto) {
+                impuestoTotal = resultado * 1.21; // ejemplo: suma 21% de impuesto
+            }
+            document.getElementById("total").textContent = impuestoTotal.toFixed(2);
+             
+        }
+
+        document.getElementById("moneda").addEventListener("change", calcular);
+        document.getElementById("impuesto21").addEventListener("change", calcular);
+        document.getElementById("quantity").addEventListener("input", calcular);
+
+        if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+    </script>
+    </script>
+
+    <!-- al actualizar, recordar actualizar este numero xd -->
+    <h6>(v1.0)</h6> 
+    <h6>Desarrollado por <a href="https://github.com/usuario" target="_blank">Tu Nombre</a></h6>
+     <h6>La Vida es una Lenteja o la toma o la deja</h6>
+</body>
+</html>

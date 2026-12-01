@@ -1,0 +1,15 @@
+{
+  "name": "MonedaCambiante",
+  "short_name": "Moneda",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e29ad6",
+  "theme_color": "#e29ad6",
+  "icons": [
+    {
+      "src": "MonedaCambianteIcono.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
